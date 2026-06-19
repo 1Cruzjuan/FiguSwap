@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiguSwap - Intercambio de Figuritas</title>
+    <style>
+        /* Estilos generales */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            margin: 0; 
+            padding: 20px; 
+            color: #333;
+        }
+        header { 
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+        h1 { color: #8a1538; /* Color bordó estilo Qatar 2022 */ margin-bottom: 5px; }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            display: grid;
+            gap: 20px;
+        }
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+        label { 
+            display: block; 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            color: #555;
+        }
+        input, select { 
+            width: 100%; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+        }
+        button { 
+            background-color: #8a1538; 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            font-size: 16px;
+            cursor: pointer; 
+            border-radius: 5px; 
+            width: 100%;
+            font-weight: bold;
+        }
+        button:hover { background-color: #6a0f29; }
+        
+        /* Estilos de las publicaciones renderizadas */
+        .publicacion { 
+            border-left: 5px solid #28a745; 
+            background: #fdfdfd; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border-radius: 5px; 
+            border-top: 1px solid #eee;
+            border-right: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        .inactiva { 
+            border-left-color: #dc3545; 
+            opacity: 0.6; 
+        }
+        .id-badge {
+            background: #eee;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #666;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>FiguSwap ⚽</h1>
+        <p>Tu plataforma para intercambiar las figuritas que te faltan del Mundial</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Crear Publicación</h2>
+            <form id="formRegistro">
+                <div class="form-group">
+                    <label>Número de Celular (Contacto):</label>
+                    <input type="tel" id="celular" required placeholder="Ej: 11 1234-5678">
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                <h3 style="margin-top: 0;">Datos de la Figurita (Sub-registro)</h3>
+                
+                <div class="form-group">
+                    <label>Codigo de Figurita:</label>
+                    <input type="number" id="numFigurita" required placeholder="Ej: 25698">
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Jugador:</label>
+                    <input type="text" id="nombreJugador" required placeholder="Ej: Lionel Messi">
+                </div>
+                <div class="form-group">
+                    <label>Año del Mundial:</label>
+                    <input type="number" id="anioMundial" required placeholder="Ej: 2022">
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+                
+                <div class="form-group">
+                    <label>Estado de la Publicación:</label>
+                    <select id="actividad">
+                        <option value="Activa">Activa (Buscando intercambio)</option>
+                        <option value="Inactiva">Inactiva (Ya intercambiada)</option>
+                    </select>
+                </div>
+                <button type="submit">Publicar Oferta</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Tablero de Intercambios</h2>
+            <div id="listaPublicaciones">
+                <p style="color: #777;">Aún no hay publicaciones. ¡Sé el primero en ofrecer una figurita!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array para simular nuestra base de datos en memoria
+        let baseDeDatos = [];
+
+        // Escuchar el evento de envío del formulario
+        document.getElementById('formRegistro').addEventListener('submit', function(evento) {
+            evento.preventDefault(); // Evita que la página se recargue
+
+            // Generar una clave única usando la fecha/hora actual
+            const idGenerado = 'FS-' + Date.now(); 
+
+            // Crear el objeto del registro
+            const nuevoRegistro = {
+                idPublicacion: idGenerado,
+                celular: document.getElementById('celular').value,
+                actividad: document.getElementById('actividad').value,
+                figurita: {
+                    numero: document.getElementById('numFigurita').value,
+                    jugador: document.getElementById('nombreJugador').value,
+                    anio: document.getElementById('anioMundial').value
+                }
+            };
+
+            // Guardar en la base de datos y actualizar la vista
+            baseDeDatos.push(nuevoRegistro);
+            mostrarRegistros();
+            
+            // Limpiar el formulario
+            this.reset();
+        });
+
+        // Función para renderizar los registros en pantalla
+        function mostrarRegistros() {
+            const contenedor = document.getElementById('listaPublicaciones');
+            contenedor.innerHTML = ''; // Limpiar el contenedor
+
+            if (baseDeDatos.length === 0) return;
+
+            // Recorrer los registros y crear el HTML para cada uno
+            baseDeDatos.forEach(function(registro) {
+                // Determinar la clase CSS según la actividad
+                const claseEstado = registro.actividad === 'Inactiva' ? 'publicacion inactiva' : 'publicacion';
+                
+                const div = document.createElement('div');
+                div.className = claseEstado;
+                
+                div.innerHTML = `
+                    <span class="id-badge">ID: ${registro.idPublicacion}</span>
+                    <h3 style="margin-top: 0; color: #333;">${registro.figurita.jugador}</h3>
+                    <p style="margin: 5px 0;"><strong>Figurita N°:</strong> ${registro.figurita.numero} | <strong>Mundial:</strong> ${registro.figurita.anio}</p>
+                    <p style="margin: 5px 0;"><strong>Contacto 📱:</strong> ${registro.celular}</p>
+                    <p style="margin: 5px 0;"><strong>Estado:</strong> ${registro.actividad}</p>
+                `;
+                
+                // Agregarlo al principio de la lista
+                contenedor.prepend(div);
+            });
+        }
+    </script>
+</body>
+</html>
